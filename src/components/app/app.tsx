@@ -8,20 +8,24 @@ import { defaultArticleState } from './../../constants/articleProps';
 import styles from './app.module.scss';
 
 export const App = () => {
-	const [settings, setSettings] = useState(defaultArticleState);
+	//const [settings, setSettings] = useState(defaultArticleState);
+	const [articleDisplaySettings, setArticleDisplaySettings] =
+		useState(defaultArticleState);
 	return (
 		<main
 			className={clsx(styles.main)}
 			style={
 				{
-					'--font-family': settings.fontFamilyOption.value,
-					'--font-size': settings.fontSizeOption.value,
-					'--font-color': settings.fontColor.value,
-					'--container-width': settings.contentWidth.value,
-					'--bg-color': settings.backgroundColor.value,
+					'--font-family': articleDisplaySettings.fontFamilyOption.value,
+					'--font-size': articleDisplaySettings.fontSizeOption.value,
+					'--font-color': articleDisplaySettings.fontColor.value,
+					'--container-width': articleDisplaySettings.contentWidth.value,
+					'--bg-color': articleDisplaySettings.backgroundColor.value,
 				} as CSSProperties
 			}>
-			<ArticleParamsForm setSettings={setSettings} />
+			<ArticleParamsForm
+				setArticleDisplaySettings={setArticleDisplaySettings}
+			/>
 			<Article />
 		</main>
 	);

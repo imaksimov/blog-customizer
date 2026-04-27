@@ -9,6 +9,7 @@ import { Text } from 'src/ui/text';
 import { useOutsideClickClose } from 'src/ui/select/hooks/useOutsideClickClose';
 
 import {
+	ArticleStateType,
 	fontFamilyOptions,
 	fontColors,
 	backgroundColors,
@@ -20,37 +21,46 @@ import {
 import styles from './ArticleParamsForm.module.scss';
 
 type ArticleParamsFormProps = {
-	setSettings: (state: typeof defaultArticleState) => void;
+	setArticleDisplaySettings: (state: ArticleStateType) => void;
 };
-export const ArticleParamsForm = ({ setSettings }: ArticleParamsFormProps) => {
-	const [isMenuOpen, setIsMenuOpen] = useState(false);
-	const [formState, setFormState] = useState(defaultArticleState);
+export const ArticleParamsForm = ({
+	setArticleDisplaySettings,
+}: ArticleParamsFormProps) => {
+	const [isSettingsPanelOpen, setIsSettingsPanelOpen] = useState(false);
+	const [draftArticleSettings, setDraftArticleSettings] =
+		useState<ArticleStateType>(defaultArticleState);
 
-	const rootRef = useRef<HTMLDivElement>(null);
+	const settingsPanelRef = useRef<HTMLDivElement>(null);
+
 	useOutsideClickClose({
-		isOpen: isMenuOpen,
-		rootRef,
-		onClose: () => setIsMenuOpen(false),
-		onChange: setIsMenuOpen,
+		isOpen: isSettingsPanelOpen,
+		rootRef: settingsPanelRef,
+		onClose: () => setIsSettingsPanelOpen(false),
+		onChange: setIsSettingsPanelOpen,
 	});
-	const toggleForm = () => setIsMenuOpen(!isMenuOpen);
+
+	const toggleSettingsPanel = () =>
+		setIsSettingsPanelOpen(!isSettingsPanelOpen);
 
 	const handleFormSubmit = (e: React.FormEvent) => {
 		e.preventDefault();
-		setSettings(formState);
-		setIsMenuOpen(false);
+		setArticleDisplaySettings(draftArticleSettings);
+		setIsSettingsPanelOpen(false);
 	};
 
 	const handleFormReset = () => {
-		setFormState(defaultArticleState);
-		setSettings(defaultArticleState);
+		setDraftArticleSettings(defaultArticleState);
+		setArticleDisplaySettings(defaultArticleState);
 	};
 	return (
 		<>
-			<ArrowButton isOpen={isMenuOpen} onClick={toggleForm} />
+			<ArrowButton isOpen={isSettingsPanelOpen} onClick={toggleSettingsPanel} />
 			<aside
-				ref={rootRef}
-				className={clsx(styles.container, isMenuOpen && styles.container_open)}>
+				ref={settingsPanelRef}
+				className={clsx(
+					styles.container,
+					isSettingsPanelOpen && styles.container_open
+				)}>
 				<form
 					className={styles.form}
 					onSubmit={handleFormSubmit}
@@ -58,54 +68,70 @@ export const ArticleParamsForm = ({ setSettings }: ArticleParamsFormProps) => {
 					<Text as='h2' size={31} weight={800} uppercase>
 						Задайте параметры
 					</Text>
-					<br /> <br /> <br />
+
 					<Select
 						title='Шрифт'
-						selected={formState.fontFamilyOption}
+						selected={draftArticleSettings.fontFamilyOption}
 						options={fontFamilyOptions}
 						onChange={(selected) =>
-							setFormState({ ...formState, fontFamilyOption: selected })
+							setDraftArticleSettings({
+								...draftArticleSettings,
+								fontFamilyOption: selected,
+							})
 						}
 					/>
-					<br /> <br /> <br />
+
 					<RadioGroup
 						title='Размер шрифта'
 						name='fontSize'
-						selected={formState.fontSizeOption}
+						selected={draftArticleSettings.fontSizeOption}
 						options={fontSizeOptions}
 						onChange={(selected) =>
-							setFormState({ ...formState, fontSizeOption: selected })
+							setDraftArticleSettings({
+								...draftArticleSettings,
+								fontSizeOption: selected,
+							})
 						}
 					/>
-					<br /> <br /> <br />
+
 					<Select
 						title='Цвет шрифта'
-						selected={formState.fontColor}
+						selected={draftArticleSettings.fontColor}
 						options={fontColors}
 						onChange={(selected) =>
-							setFormState({ ...formState, fontColor: selected })
+							setDraftArticleSettings({
+								...draftArticleSettings,
+								fontColor: selected,
+							})
 						}
 					/>
-					<br /> <br /> <br />
+
 					<Separator />
-					<br /> <br /> <br />
+
 					<Select
 						title='Цвет фона'
-						selected={formState.backgroundColor}
+						selected={draftArticleSettings.backgroundColor}
 						options={backgroundColors}
 						onChange={(selected) =>
-							setFormState({ ...formState, backgroundColor: selected })
+							setDraftArticleSettings({
+								...draftArticleSettings,
+								backgroundColor: selected,
+							})
 						}
 					/>
-					<br /> <br /> <br />
+
 					<Select
 						title='Ширина контента'
-						selected={formState.contentWidth}
+						selected={draftArticleSettings.contentWidth}
 						options={contentWidthArr}
 						onChange={(selected) =>
-							setFormState({ ...formState, contentWidth: selected })
+							setDraftArticleSettings({
+								...draftArticleSettings,
+								contentWidth: selected,
+							})
 						}
 					/>
+
 					<div className={styles.bottomContainer}>
 						<Button title='Сбросить' htmlType='reset' type='clear' />
 						<Button title='Применить' htmlType='submit' type='apply' />
